@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Němčina – Wir starten Modul 1</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  padding:16px;
+  background:#f1f3f7;
+  font-family:Arial,sans-serif;
+  color:#263247;
+}
+
+.app{
+  max-width:850px;
+  margin:auto;
+  background:white;
+  padding:24px;
+  border-radius:18px;
+  box-shadow:0 4px 20px #0001;
+}
+
+h1{color:#263d75;margin:0}
+
+.subtitle{
+  color:#68758a;
+  margin:7px 0 20px;
+}
+
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+
+.counter{
+  background:#edf1fa;
+  padding:9px 13px;
+  border-radius:20px;
+  white-space:nowrap;
+}
+
+/* Nové styly pro výběr kategorií */
+.categories{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:14px 0 4px;
+}
+
+.cat-btn{
+  background:#edf1fa;
+  color:#263d75;
+  border:2px solid transparent;
+  border-radius:10px;
+  padding:9px 13px;
+  margin:0;
+  font-size:14px;
+  cursor:pointer;
+  transition:all .15s;
+}
+
+.cat-btn:hover{
+  background:#dfe7f6;
+}
+
+.cat-btn.active{
+  background:#31599f;
+  color:white;
+  font-weight:bold;
+}
+
+.progress{
+  height:8px;
+  background:#e8eaf0;
+  border-radius:8px;
+  margin:18px 0;
+}
+
+.bar{
+  height:100%;
+  width:0;
+  background:#4165ac;
+  border-radius:8px;
+  transition:width .25s ease;
+}
+
+.section{
+  color:#a46b25;
+  font-weight:bold;
+  margin-top:18px;
+}
+
+.instruction{
+  font-size:17px;
+  margin:12px 0;
+  color:#505d72;
+}
+
+.sentence{
+  font-size:30px;
+  font-weight:bold;
+  color:#263d75;
+  margin:20px 0;
+  padding:18px;
+  background:#f2f5fb;
+  border:2px solid transparent;
+  border-radius:12px;
+  transition:background .2s;
+}
+
+.sentence.matched{
+  background:#dff4e5;
+  border:2px solid #259653;
+  color:#176638;
+}
+
+button{
+  border:0;
+  border-radius:10px;
+  padding:12px 15px;
+  margin:4px;
+  cursor:pointer;
+  font-size:15px;
+  background:#eaf0fa;
+  color:#263d75;
+}
+
+button.primary{
+  background:#31599f;
+  color:white;
+}
+
+button:disabled{
+  opacity:.5;
+  cursor:default;
+}
+
+.controls{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  margin:12px 0;
+}
+
+.answers{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:9px;
+  margin:15px 0;
+}
+
+.answer{
+  text-align:left;
+  background:#f1f3f7;
+  border:2px solid transparent;
+  min-height:54px;
+}
+
+.answer.correct{
+  background:#e5f5e9;
+  border-color:#259653;
+}
+
+.answer.wrong{
+  background:#fff0f0;
+  border-color:#d34c4c;
+}
+
+.panel{
+  padding:14px;
+  border-radius:11px;
+  background:#f3f5f8;
+  margin:15px 0;
+}
+
+.panel h3{
+  margin:0 0 9px;
+  font-size:16px;
+}
+
+.transcript{
+  min-height:30px;
+  font-size:17px;
+  line-height:1.5;
+  color:#263d75;
+  overflow-wrap:anywhere;
+}
+
+.transcript.empty{
+  color:#7b8493;
+  font-size:14px;
+}
+
+.feedback{
+  background:#f3f5f8;
+  border-radius:10px;
+  padding:13px;
+  margin:14px 0;
+  min-height:44px;
+}
+
+.good{
+  background:#e5f5e9;
+  color:#176638;
+}
+
+.bad{
+  background:#fff0f0;
+  color:#9e3030;
+}
+
+.translation-title{
+  font-weight:bold;
+  margin-top:23px;
+}
+
+.footer{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:20px;
+}
+
+.small{
+  font-size:13px;
+  color:#778195;
+  line-height:1.5;
+  margin-top:22px;
+}
+
+@media(max-width:550px){
+  .app{padding:16px}
+  .sentence{font-size:25px}
+  .top{align-items:flex-start}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="top">
+  <div>
+    <h1>Wir starten – Modul 1</h1>
+    <div class="subtitle">
+      Němčina – opakování lekcí 1, 2 a 3
+    </div>
+  </div>
+
+  <div class="counter" id="counter">1 / 15</div>
+</div>
+
+<!-- Výběr kategorií -->
+<div class="categories" id="categories">
+  <button class="cat-btn active" data-category="all">Všechny kategorie (15)</button>
+  <button class="cat-btn" data-category="1">1. Wer ist das? – představování</button>
+  <button class="cat-btn" data-category="2">2. Das ist meine Familie – rodina</button>
+  <button class="cat-btn" data-category="3">3. Hast du Geschwister? – sourozenci</button>
+</div>
+
+<div class="progress">
+  <div class="bar" id="bar"></div>
+</div>
+
+<div class="section" id="section"></div>
+
+<div class="instruction">
+  Poslechni si německou větu a potom ji sama přečti nahlas.
+</div>
+
+<div class="sentence" id="sentence"></div>
+
+<div class="controls">
+  <button class="primary" id="normal">
+    🔊 Přečíst větu
+  </button>
+
+  <button id="slow">
+    🐢 Pomalu po slovech
+  </button>
+</div>
+
+<div class="controls">
+  <button class="primary" id="record">
+    🎙️ Přečíst vlastním hlasem
+  </button>
+
+  <button id="stop" disabled>
+    ■ Zastavit
+  </button>
+</div>
+
+<div class="panel">
+  <h3>Co mikrofon rozpoznal?</h3>
+
+  <div class="transcript empty" id="transcript">
+    Zde se zobrazí přepis toho, co jsi řekla.
+  </div>
+</div>
+
+<div class="translation-title">
+  Vyber správný český překlad:
+</div>
+
+<div class="answers" id="answers"></div>
+
+<div class="feedback" id="feedback">
+  Nejprve si přečti německou větu. Potom vyber její český překlad.
+</div>
+
+<div class="footer">
+  <button id="restart">↻ Začít znovu</button>
+  <button class="primary" id="next">
+    Další otázka →
+  </button>
+</div>
+
+<p class="small">
+Mikrofon vyžaduje povolení v prohlížeči Chrome.
+Rozpoznávání řeči vyžaduje podporovaný prohlížeč a internetové připojení.
+Pomalé čtení přehraje každé slovo samostatně s krátkou pauzou.
+Zelené zvýraznění znamená, že mikrofon rozpoznal alespoň 80 % slov předlohy.
+</p>
+
+</div>
+
+<script>
+
+const tasks = [
+
+{
+category:"1",
+section:"1. Wer ist das? – Pozdravy",
+sentence:"Guten Morgen!",
+translations:[
+"Na shledanou!",
+"Dobré ráno!",
+"Dobrý večer!"
+],
+correct:1
+},
+
+{
+category:"1",
+section:"1. Wer ist das? – Představování",
+sentence:"Ich heiße Thomas.",
+translations:[
+"Jmenuji se Tomáš.",
+"Je mi dvanáct let.",
+"Jsem Tomášův kamarád."
+],
+correct:0
+},
+
+{
+category:"1",
+section:"1. Wer ist das? – Osobní zájmena",
+sentence:"Ich bin Anna.",
+translations:[
+"Ty jsi Anna.",
+"Ona je Anna.",
+"Já jsem Anna."
+],
+correct:2
+},
+
+{
+category:"1",
+section:"1. Wer ist das? – Sloveso sein",
+sentence:"Er ist Peter.",
+translations:[
+"On je Peter.",
+"Ty jsi Peter.",
+"Já jsem Peter."
+],
+correct:0
+},
+
+{
+category:"1",
+section:"1. Wer ist das? – Věk",
+sentence:"Ich bin zwölf Jahre alt.",
+translations:[
+"Mám dvanáct sourozenců.",
+"Je mi dvanáct let.",
+"Jmenuji se dvanáct."
+],
+correct:1
+},
+
+{
+category:"2",
+section:"2. Das ist meine Familie – Rodina",
+sentence:"Das ist meine Schwester.",
+translations:[
+"To je můj bratr.",
+"To je moje sestra.",
+"To je moje matka."
+],
+correct:1
+},
+
+{
+category:"2",
+section:"2. Das ist meine Familie – Přivlastňování",
+sentence:"Das ist mein Vater.",
+translations:[
+"To je můj otec.",
+"To je můj dědeček.",
+"To je můj bratr."
+],
+correct:0
+},
+
+{
+category:"2",
+section:"2. Das ist meine Familie – Rodina",
+sentence:"Das ist meine Familie.",
+translations:[
+"To je moje rodina.",
+"To je moje sestra.",
+"To jsou moji rodiče."
+],
+correct:0
+},
+
+{
+category:"2",
+section:"2. Das ist meine Familie – Sloveso heißen",
+sentence:"Meine Mutter heißt Eva.",
+translations:[
+"Moje matka bydlí v Evě.",
+"Moje sestra se jmenuje Eva.",
+"Moje matka se jmenuje Eva."
+],
+correct:2
+},
+
+{
+category:"2",
+section:"2. Das ist meine Familie – Otázky",
+sentence:"Hast du einen Bruder?",
+translations:[
+"Máš bratra?",
+"Jmenuješ se bratr?",
+"Jsi bratr?"
+],
+correct
