@@ -296,7 +296,9 @@ button:disabled{
   <button id="stop" disabled>
     ■ Zastavit
   </button>
+  <button id="playback" disabled>▶ Přehrát vlastní nahrávku</button>
 </div>
+<audio id="ownAudio" controls style="display:none;width:100%;margin:8px 0"></audio>
 
 <div class="panel">
   <h3>Co mikrofon rozpoznal?</h3>
@@ -318,13 +320,14 @@ button:disabled{
 
 <div class="footer">
   <button id="restart">↻ Začít znovu</button>
+    <button id="export" title="Stáhnout celý interaktivní test jako HTML">⬇ Exportovat test (HTML)</button>
   <button class="primary" id="next">
     Další otázka →
   </button>
 </div>
 
 <p class="small">
-Mikrofon vyžaduje povolení v prohlížeči Chrome.
+Nahrávka se uchovává pouze v paměti prohlížeče do další otázky nebo nového nahrávání. Mikrofon vyžaduje povolení v prohlížeči.
 Rozpoznávání řeči vyžaduje podporovaný prohlížeč a internetové připojení.
 Pomalé čtení přehraje každé slovo samostatně s krátkou pauzou.
 Zelené zvýraznění znamená, že mikrofon rozpoznal alespoň 80 % slov předlohy.
@@ -335,122 +338,102 @@ Zelené zvýraznění znamená, že mikrofon rozpoznal alespoň 80 % slov předl
 <script>
 
 const tasks = [
-
-{
-category:"1",
-section:"1. Wer ist das? – Pozdravy",
-sentence:"Guten Morgen!",
-translations:[
-"Na shledanou!",
-"Dobré ráno!",
-"Dobrý večer!"
-],
-correct:1
-},
-
-{
-category:"1",
-section:"1. Wer ist das? – Představování",
-sentence:"Ich heiße Thomas.",
-translations:[
-"Jmenuji se Tomáš.",
-"Je mi dvanáct let.",
-"Jsem Tomášův kamarád."
-],
-correct:0
-},
-
-{
-category:"1",
-section:"1. Wer ist das? – Osobní zájmena",
-sentence:"Ich bin Anna.",
-translations:[
-"Ty jsi Anna.",
-"Ona je Anna.",
-"Já jsem Anna."
-],
-correct:2
-},
-
-{
-category:"1",
-section:"1. Wer ist das? – Sloveso sein",
-sentence:"Er ist Peter.",
-translations:[
-"On je Peter.",
-"Ty jsi Peter.",
-"Já jsem Peter."
-],
-correct:0
-},
-
-{
-category:"1",
-section:"1. Wer ist das? – Věk",
-sentence:"Ich bin zwölf Jahre alt.",
-translations:[
-"Mám dvanáct sourozenců.",
-"Je mi dvanáct let.",
-"Jmenuji se dvanáct."
-],
-correct:1
-},
-
-{
-category:"2",
-section:"2. Das ist meine Familie – Rodina",
-sentence:"Das ist meine Schwester.",
-translations:[
-"To je můj bratr.",
-"To je moje sestra.",
-"To je moje matka."
-],
-correct:1
-},
-
-{
-category:"2",
-section:"2. Das ist meine Familie – Přivlastňování",
-sentence:"Das ist mein Vater.",
-translations:[
-"To je můj otec.",
-"To je můj dědeček.",
-"To je můj bratr."
-],
-correct:0
-},
-
-{
-category:"2",
-section:"2. Das ist meine Familie – Rodina",
-sentence:"Das ist meine Familie.",
-translations:[
-"To je moje rodina.",
-"To je moje sestra.",
-"To jsou moji rodiče."
-],
-correct:0
-},
-
-{
-category:"2",
-section:"2. Das ist meine Familie – Sloveso heißen",
-sentence:"Meine Mutter heißt Eva.",
-translations:[
-"Moje matka bydlí v Evě.",
-"Moje sestra se jmenuje Eva.",
-"Moje matka se jmenuje Eva."
-],
-correct:2
-},
-
-{
-category:"2",
-section:"2. Das ist meine Familie – Otázky",
-sentence:"Hast du einen Bruder?",
-translations:[
-"Máš bratra?",
-"Jmenuješ se bratr?",
-"Jsi bratr?"
-],
-correct
+{category:'1',section:'1. Wer ist das? – Pozdravy',sentence:'Guten Morgen!',translations:['Na shledanou!','Dobré ráno!','Dobrý večer!'],correct:1},
+{category:'1',section:'1. Wer ist das? – Představování',sentence:'Ich heiße Thomas.',translations:['Jmenuji se Tomáš.','Je mi dvanáct let.','Jsem Tomášův kamarád.'],correct:0},
+{category:'1',section:'1. Wer ist das? – Osobní zájmena',sentence:'Ich bin Anna.',translations:['Ty jsi Anna.','Ona je Anna.','Já jsem Anna.'],correct:2},
+{category:'1',section:'1. Wer ist das? – Sloveso sein',sentence:'Er ist Peter.',translations:['On je Peter.','Ty jsi Peter.','Já jsem Peter.'],correct:0},
+{category:'1',section:'1. Wer ist das? – Věk',sentence:'Ich bin zwölf Jahre alt.',translations:['Mám dvanáct sourozenců.','Je mi dvanáct let.','Jmenuji se dvanáct.'],correct:1},
+{category:'2',section:'2. Das ist meine Familie – Rodina',sentence:'Das ist meine Schwester.',translations:['To je můj bratr.','To je moje sestra.','To je moje matka.'],correct:1},
+{category:'2',section:'2. Das ist meine Familie – Přivlastňování',sentence:'Das ist mein Vater.',translations:['To je můj otec.','To je můj dědeček.','To je můj bratr.'],correct:0},
+{category:'2',section:'2. Das ist meine Familie – Rodina',sentence:'Das ist meine Familie.',translations:['To je moje rodina.','To je moje sestra.','To jsou moji rodiče.'],correct:0},
+{category:'2',section:'2. Das ist meine Familie – Sloveso heißen',sentence:'Meine Mutter heißt Eva.',translations:['Moje matka bydlí v Evě.','Moje sestra se jmenuje Eva.','Moje matka se jmenuje Eva.'],correct:2},
+{category:'2',section:'2. Das ist meine Familie – Otázky',sentence:'Hast du einen Bruder?',translations:['Máš bratra?','Jmenuješ se bratr?','Jsi bratr?'],correct:0},
+{category:'3',section:'3. Hast du Geschwister? – Sourozenci',sentence:'Hast du Geschwister?',translations:['Máš sourozence?','Máš rodiče?','Máš děti?'],correct:0},
+{category:'3',section:'3. Hast du Geschwister? – Bratr',sentence:'Ich habe einen Bruder.',translations:['Mám sestru.','Mám bratra.','Nemám bratra.'],correct:1},
+{category:'3',section:'3. Hast du Geschwister? – Sestra',sentence:'Ich habe zwei Schwestern.',translations:['Mám dvě sestry.','Mám dva bratry.','Mám jednu sestru.'],correct:0},
+{category:'3',section:'3. Hast du Geschwister? – Zápor',sentence:'Ich habe keine Geschwister.',translations:['Mám hodně sourozenců.','Nemám žádné sourozence.','Nemám rodiče.'],correct:1},
+{category:'3',section:'3. Hast du Geschwister? – Odpověď',sentence:'Ja, ich habe eine Schwester.',translations:['Ano, mám bratra.','Ne, nemám sestru.','Ano, mám sestru.'],correct:2}
+];
+const $=id=>document.getElementById(id);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let category='all', filtered=[],index=0,selected=false,recognition=null,readingToken=0,recordToken=0,recording=false;
+let mediaRecorder=null,mediaStream=null,audioChunks=[],audioURL=null;
+function stopSpeech(){readingToken++;if('speechSynthesis' in window)window.speechSynthesis.cancel();}
+function stopRecord(){stopMedia();recordToken++;if(recognition){try{recognition.abort();}catch(e){}recognition=null;}recording=false;$('record').disabled=false;$('stop').disabled=true;}
+function clearAudio(){
+  const audio=$('ownAudio');audio.pause();audio.removeAttribute('src');audio.load();audio.style.display='none';
+  $('playback').disabled=true;
+  if(audioURL){URL.revokeObjectURL(audioURL);audioURL=null;}
+}
+function stopMedia(){
+  if(mediaRecorder && mediaRecorder.state!=='inactive')mediaRecorder.stop();
+  if(mediaStream){mediaStream.getTracks().forEach(t=>t.stop());mediaStream=null;}
+}
+$('playback').addEventListener('click',()=>{const audio=$('ownAudio');if(audio.src){audio.currentTime=0;audio.play().catch(()=>showMessage('Přehrávání bylo zablokováno prohlížečem.',false));}});
+function resetQuestion(){stopSpeech();stopRecord();clearAudio();selected=false;$('sentence').classList.remove('matched');$('transcript').textContent='Zde se zobrazí přepis toho, co jsi řekla.';$('transcript').classList.add('empty');$('feedback').className='feedback';$('feedback').textContent='Nejprve si přečti německou větu. Potom vyber její český překlad.';}
+function render(){resetQuestion();const t=filtered[index];$('counter').textContent=`${index+1} / ${filtered.length}`;$('bar').style.width=`${100*(index+1)/filtered.length}%`;$('section').textContent=t.section;$('sentence').textContent=t.sentence;$('answers').replaceChildren();t.translations.forEach((text,i)=>{const b=document.createElement('button');b.className='answer';b.textContent=text;b.addEventListener('click',()=>{if(selected)return;selected=true;Array.from($('answers').children).forEach((btn,j)=>{btn.disabled=true;if(j===t.correct)btn.classList.add('correct');else if(j===i)btn.classList.add('wrong');});$('feedback').className='feedback '+(i===t.correct?'good':'bad');$('feedback').textContent=i===t.correct?'Správně!':'Správná odpověď: '+t.translations[t.correct];});$('answers').append(b);});$('next').textContent=index===filtered.length-1?'Znovu od začátku ↻':'Další otázka →';}
+function choose(cat){category=cat;filtered=tasks.filter(t=>cat==='all'||t.category===cat);index=0;document.querySelectorAll('.cat-btn').forEach(b=>{const active=b.dataset.category===cat;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});render();}
+document.querySelectorAll('.cat-btn').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.category)));
+$('next').addEventListener('click',()=>{index=(index+1)%filtered.length;render();});
+$('restart').addEventListener('click',()=>{index=0;render();});
+$('export').addEventListener('click',()=>{
+  try {
+    // Use original source, not a DOM snapshot with already selected answers.
+    const source='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+    const blob=new Blob([source],{type:'text/html;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement('a');
+    link.href=url;
+    link.download='nemcina_modul1_test.html';
+    link.style.display='none';
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(()=>{link.remove();URL.revokeObjectURL(url);},10000);
+    $('feedback').className='feedback good';
+    $('feedback').textContent='Export byl spuštěn. Zkontroluj složku Stažené soubory. Pokud se soubor nestáhl, otevři test mimo náhled Copilotu přímo v Chrome nebo Edge.';
+  } catch(err) {
+    $('feedback').className='feedback bad';
+    $('feedback').textContent='Prohlížeč zablokoval stažení. Otevři HTML soubor přímo v Chrome nebo Edge a zkus export znovu.';
+  }
+});
+function speak(text,rate=0.9){if(!('speechSynthesis'in window)){showMessage('Tento prohlížeč nepodporuje hlasové čtení.',false);return;}const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=rate;speechSynthesis.speak(u);return u;}
+$('normal').addEventListener('click',()=>{stopSpeech();speak(filtered[index].sentence);});
+$('slow').addEventListener('click',()=>{stopSpeech();const token=readingToken;const words=filtered[index].sentence.split(/\s+/);let i=0;function nextWord(){if(token!==readingToken||i>=words.length)return;const u=speak(words[i++],0.72);if(!u)return;u.onend=()=>setTimeout(()=>{if(token===readingToken)nextWord();},350);u.onerror=()=>{};}nextWord();});
+function normalize(s){return s.toLocaleLowerCase('de-DE').replace(/ß/g,'ss').replace(/[^\p{L}\p{N}\s]/gu,' ').trim().split(/\s+/).filter(Boolean);}
+function similarity(expected,heard){const a=normalize(expected),b=normalize(heard);const used=new Set();let count=0;for(const word of a){const j=b.findIndex((w,k)=>!used.has(k)&&w===word);if(j>=0){used.add(j);count++;}}return count/a.length;}
+function showMessage(msg,good){$('feedback').className='feedback '+(good?'good':'bad');$('feedback').textContent=msg;}
+$('record').addEventListener('click',async()=>{
+  stopRecord();stopSpeech();clearAudio();
+  if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){showMessage('Nahrávání zvuku není v tomto prohlížeči nebo prostředí dostupné. Otevři test v Chrome/Edge přes HTTPS nebo localhost.',false);return;}
+  const token=recordToken;
+  $('record').disabled=true;$('stop').disabled=false;
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    if(token!==recordToken){stream.getTracks().forEach(t=>t.stop());return;}
+    mediaStream=stream;audioChunks=[];
+    const recorder=new MediaRecorder(stream);mediaRecorder=recorder;
+    recorder.ondataavailable=e=>{if(e.data.size)audioChunks.push(e.data);};
+    recorder.onstop=()=>{
+      if(token!==recordToken){stream.getTracks().forEach(t=>t.stop());return;}
+      if(audioChunks.length){audioURL=URL.createObjectURL(new Blob(audioChunks,{type:recorder.mimeType||'audio/webm'}));
+        $('ownAudio').src=audioURL;$('ownAudio').style.display='block';$('playback').disabled=false;}
+      stream.getTracks().forEach(t=>t.stop());
+      if(mediaStream===stream)mediaStream=null;
+      if(mediaRecorder===recorder)mediaRecorder=null;
+      $('record').disabled=false;$('stop').disabled=true;
+    };
+    recorder.start();
+    $('transcript').classList.remove('empty');$('transcript').textContent='Nahrávám…';
+    if(SR){
+      const t=filtered[index],r=new SR();recognition=r;r.lang='de-DE';r.continuous=false;r.interimResults=true;
+      r.onresult=e=>{if(token!==recordToken)return;let text='';for(let i=0;i<e.results.length;i++)text+=e.results[i][0].transcript+' ';text=text.trim();$('transcript').textContent=text;const score=similarity(t.sentence,text),ok=score>=0.8;$('sentence').classList.toggle('matched',ok);if(e.results[e.results.length-1].isFinal)showMessage(ok?`Výborně! Shoda slov: ${Math.round(score*100)} %.`:`Rozpoznaná shoda slov: ${Math.round(score*100)} %. Zkus to znovu.`,ok);};
+      r.onerror=e=>{if(token===recordToken&&e.error!=='aborted')showMessage('Přepis není dostupný ('+e.error+'), zvuk se přesto nahrává.',false);};
+      try{r.start();}catch(e){$('transcript').textContent='Přepis není dostupný, zvuk se nahrává.';}
+    }else{$('transcript').textContent='Přepis není podporován, zvuk se nahrává.';}
+  }catch(e){stopRecord();showMessage('Mikrofon nelze spustit: '+e.message,false);}
+});
+$('stop').addEventListener('click',()=>{stopMedia();if(recognition){try{recognition.stop();}catch(e){}}$('stop').disabled=true;});
+choose('all');
+</script>
+</body>
+</html>
